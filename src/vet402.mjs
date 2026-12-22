@@ -21,12 +21,12 @@ export async function checkBeforePay(url, method = "POST", fetchImpl = globalThi
   try {
     const k = `${method} ${url}`;
     if (!ids.has(k)) {
-      const r = await getJson(fetchImpl, `${API}/resolve?method=${method}&q=${encodeURIComponent(url)}`);
+      const r = await getJson(fetchImpl, `${API}/resolve?method=${method}&network=eip155%3A42220&q=${encodeURIComponent(url)}`);
       ids.set(k, r?.resource?.resource_id ?? null);
     }
     const id = ids.get(k);
     if (!id) return { checked: false, note: "vet402: url not in catalog" };
-    const d = await getJson(fetchImpl, `${API}/resources/${id}/decision?role=payer`, {
+    const d = await getJson(fetchImpl, `${API}/resources/${id}/decision?role=payer&network=eip155%3A42220`, {
       authorization: `Bearer ${key}`,
     });
     return { checked: true, recommendation: d.recommendation, resourceId: id };
